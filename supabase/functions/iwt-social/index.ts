@@ -414,15 +414,17 @@ async function newsPass() {
 // GitHub's own schedule started runs hours late or not at all, so this timer starts the job.
 // Between 05:30 and 09:30 New York, while today's brief does not exist, it asks GitHub to run the
 // job, at most every 45 minutes. The job itself does nothing if the brief already exists.
+// No brief is made while posting is paused or when no news slot is set: it could never go out.
 const NEWS_JOB = "https://api.github.com/repos/RoglMarcel/iwt-social/actions/workflows/news-brief.yml/dispatches";
 
 async function newsDispatchPass() {
   const [t] = await sql`select (now() at time zone 'America/New_York')::date::text as d,
                                to_char(now() at time zone 'America/New_York', 'HH24:MI') as hm`;
   if (t.hm < "05:30" || t.hm > "09:30") return "";
+  const [s] = await sql`select news_dispatched_at, paused, slots from iwt.settings where id = 1`;
+  if (s.paused || !(s.slots as any[]).some((slot) => slot.lane === "news")) return "";
   const [made] = await sql`select 1 from iwt.posts where lane = 'news' and news_date = ${t.d}::date`;
   if (made) return "";
-  const [s] = await sql`select news_dispatched_at from iwt.settings where id = 1`;
   if (s.news_dispatched_at && Date.now() - new Date(s.news_dispatched_at).getTime() < 45 * 6e4) return "";
   const [k] = await sql`select github_token from iwt.secrets where id = 1`;
   await sql`update iwt.settings set news_dispatched_at = now() where id = 1`;
