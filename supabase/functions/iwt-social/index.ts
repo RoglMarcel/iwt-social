@@ -486,10 +486,13 @@ async function publish(post: any, key: string, accountId: string): Promise<State
   }
   const idem = `iwt-${post.id}-${new Date(post.publishing_started_at).getTime()}`;
   await sql`update iwt.posts set publish_attempted_at = coalesce(publish_attempted_at, now()) where id = ${post.id}`;
+  // A reel with a cover image gets it as its Instagram cover; without one, Instagram uses the first frame.
+  // The cover cannot be changed after publishing.
+  const cover = post.kind === "reel" && post.cover_url ? { platformSpecificData: { instagramThumbnail: post.cover_url } } : {};
   const body = {
     content: post.caption,
     mediaItems: media.map((url) => ({ type: /\.(mp4|mov)(\?|$)/i.test(url) ? "video" : "image", url })),
-    platforms: [{ platform: "instagram", accountId }],
+    platforms: [{ platform: "instagram", accountId, ...cover }],
     publishNow: true,
   };
   let res: { status: number; data: any };
