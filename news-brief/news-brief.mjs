@@ -45,12 +45,13 @@ Prefer company news, deals, earnings, markets and the economy. Skip personal-fin
 Hard rules:
 - Use ONLY facts stated in the headlines and summaries below. No outside knowledge, no background from memory.
 - Every number you write must appear in the cited sources. Do not convert or round numbers.
+- Each headline number may be cited by only one story.
 - Neutral and factual. No advice, no predictions, no hype words.
 - English.
 
 Return JSON only, in this shape:
 {"stories":[{"sources":[<numbers of the headlines used>],
-  "big":"<the key figure or company name, max 14 characters, copied from the sources>",
+  "big":"<the key figure or company name, max 14 characters. If it has no digits, it must be an exact phrase that appears word for word in a cited headline or summary: do not combine, shorten or add names>",
   "headline":"<max 60 characters>",
   "body":"<2 or 3 short sentences, max 300 characters. Wrap the 2-4 most important facts in **double asterisks**>"}]}
 
